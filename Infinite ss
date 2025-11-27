@@ -1,0 +1,295 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+local Workspace = game:GetService("Workspace")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+
+-- Key Settings
+local VALID_KEY = "L0OLKIDD0 is king"
+
+-- Function to get saved key timestamp (global across games)
+local function getSavedKey()
+    if getgenv and getgenv().C00LKIDDKeyCache then
+        local success, data = pcall(function()
+            return HttpService:JSONDecode(getgenv().C00LKIDDKeyCache)
+        end)
+        if success and data and data.time then
+            return data.time
+        end
+    end
+    return nil
+end
+
+-- Function to save key timestamp (global across games)
+local function saveKey()
+    local data = {time = os.time()}
+    if getgenv then
+        getgenv().C00LKIDDKeyCache = HttpService:JSONEncode(data)
+    end
+end
+
+-- Notifications
+local function notify(message)
+    local notif = Instance.new("Message")
+    notif.Text = message
+    notif.Parent = workspace
+    delay(2, function() notif:Destroy() end)
+end
+
+-- Function to load main executor GUI
+local function loadMainGui()
+    -- Main GUI
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "C00LKIDDExecutor"
+    ScreenGui.Parent = PlayerGui
+    ScreenGui.ResetOnSpawn = false
+
+    -- Main Frame  
+    local MainFrame = Instance.new("Frame")  
+    MainFrame.Size = UDim2.new(0, 400, 0, 260)
+    MainFrame.Position = UDim2.new(0.5, -200, 0.5, -130)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    MainFrame.BackgroundTransparency = 0.3
+    MainFrame.BorderColor3 = Color3.fromRGB(128, 0, 128)
+    MainFrame.BorderSizePixel = 2
+    MainFrame.Active = true  
+    MainFrame.Draggable = true  
+    MainFrame.Parent = ScreenGui  
+
+    -- Round corners
+    local UICornerFrame = Instance.new("UICorner")
+    UICornerFrame.CornerRadius = UDim.new(0, 10)
+    UICornerFrame.Parent = MainFrame
+
+    -- Title  
+    local Title = Instance.new("TextLabel")  
+    Title.Size = UDim2.new(1, 0, 0, 35)
+    Title.Position = UDim2.new(0, 0, 0, 0)
+    Title.BackgroundTransparency = 1  
+    Title.Text = "infinite SS"  
+    Title.Font = Enum.Font.GothamBlack  
+    Title.TextSize = 18  
+    Title.TextColor3 = Color3.fromRGB(128, 0, 128)
+    Title.TextStrokeTransparency = 0
+    Title.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    Title.TextWrapped = true  
+    Title.Parent = MainFrame  
+
+    -- TextBox  
+    local UsernameBox = Instance.new("TextBox")  
+    UsernameBox.Size = UDim2.new(0.9, 0, 0, 90)  
+    UsernameBox.Position = UDim2.new(0.05, 0, 0, 70)  
+    UsernameBox.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    UsernameBox.TextColor3 = Color3.fromRGB(128, 0, 128)
+    UsernameBox.TextStrokeTransparency = 0
+    UsernameBox.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    UsernameBox.Text = "Made by Team c00lkidd!!!"
+    UsernameBox.Font = Enum.Font.Code  
+    UsernameBox.TextSize = 16  
+    UsernameBox.ClearTextOnFocus = false  
+    UsernameBox.MultiLine = true  
+    UsernameBox.TextWrapped = true  
+    UsernameBox.Parent = MainFrame  
+
+    local UICornerBox = Instance.new("UICorner")
+    UICornerBox.CornerRadius = UDim.new(0, 8)
+    UICornerBox.Parent = UsernameBox
+
+    local function styleButton(button)  
+        button.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+        button.BorderColor3 = Color3.fromRGB(0, 0, 0)
+        button.BorderSizePixel = 2  
+        button.TextColor3 = Color3.fromRGB(0, 0, 0)
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 8)
+        corner.Parent = button
+    end  
+
+    -- Auto Username Fill  
+    local AutoFillBtn = Instance.new("TextButton")  
+    AutoFillBtn.Size = UDim2.new(0, 140, 0, 32)  
+    AutoFillBtn.Position = UDim2.new(0, 10, 0, 35)  
+    AutoFillBtn.Text = "Auto Username Fill"  
+    AutoFillBtn.Font = Enum.Font.GothamBold  
+    AutoFillBtn.TextSize = 14  
+    AutoFillBtn.Parent = MainFrame  
+    styleButton(AutoFillBtn)
+    AutoFillBtn.MouseButton1Click:Connect(function()  
+        local input = UsernameBox.Text  
+        for _, plr in pairs(Players:GetPlayers()) do  
+            if plr.Name:lower():sub(1,#input) == input:lower() then  
+                UsernameBox.Text = plr.Name  
+                break  
+            end  
+        end  
+    end)  
+
+    -- SS Execute button  
+    local SSButton = Instance.new("TextButton")  
+    SSButton.Size = UDim2.new(0, 120, 0, 32)  
+    SSButton.Position = UDim2.new(1, -130, 0, 35)  
+    SSButton.Text = "SS Execute"  
+    SSButton.Font = Enum.Font.GothamBold  
+    SSButton.TextSize = 14  
+    SSButton.TextWrapped = true  
+    SSButton.Parent = MainFrame  
+    styleButton(SSButton)  
+
+    -- Works for everyone
+    SSButton.MouseButton1Click:Connect(function()  
+        local code = UsernameBox.Text  
+        local assetId = code:match("require%s*%(?%s*(%d+)%s*%)?")  
+        if assetId then  
+            local success, objects = pcall(function()  
+                return game:GetObjects("rbxassetid://"..assetId)  
+            end)  
+            if success then  
+                for _, obj in pairs(objects) do  
+                    obj.Parent = PlayerGui  
+                    obj.Position = UDim2.new(0.5, -50, 0.5, -50)
+                    obj.Active = true
+                    obj.Draggable = true
+                    if obj:IsA("ModuleScript") then  
+                        pcall(function() require(obj) end)  
+                    end  
+                end  
+            else  
+                warn("Failed to load asset:", objects)  
+            end  
+        else  
+            warn("Invalid require() syntax.")  
+        end  
+    end)  
+
+    -- Bottom Buttons  
+    local bottomButtons = {  
+        {Name="Execute", Action=function()  
+            local code = UsernameBox.Text  
+            local success, err = pcall(function()  
+                local func  
+                if type(loadstring) == "function" then  
+                    func = loadstring(code)  
+                elseif type(load) == "function" then  
+                    func = load(code)  
+                elseif _G.loadstring then  
+                    func = _G.loadstring(code)  
+                else  
+                    warn("Your executor does not support loadstring or load!")  
+                    return  
+                end  
+                if func then func() else error("Failed to compile code") end  
+            end)  
+            if not success then warn("Error executing code: "..err) end  
+        end},  
+        {Name="Clear", Action=function() UsernameBox.Text = "Made by Team c00lkidd!!!" end},  
+        {Name="Reset Character", Action=function()  
+            if LocalPlayer.Character then LocalPlayer.Character:BreakJoints() end  
+        end},  
+        {Name="Body Type Switch", Action=function()  
+            loadstring(game:HttpGet(('https://pastebin.com/raw/9wJepMwY'), true))()  
+        end}  
+    }  
+
+    local buttonWidth = 90  
+    local buttonHeight = 32  
+    local spacing = 10  
+    local startX = 10  
+    local bottomY = MainFrame.AbsoluteSize.Y - buttonHeight - 10  
+
+    for i, info in ipairs(bottomButtons) do  
+        local btn = Instance.new("TextButton")  
+        btn.Size = UDim2.new(0, buttonWidth, 0, buttonHeight)  
+        btn.Position = UDim2.new(0, startX + (i-1)*(buttonWidth+spacing), 0, bottomY)  
+        btn.Text = info.Name  
+        btn.Font = Enum.Font.GothamBold  
+        btn.TextSize = 14  
+        btn.TextWrapped = true  
+        btn.Parent = MainFrame  
+        styleButton(btn)  
+        btn.MouseButton1Click:Connect(info.Action)  
+    end  
+end
+
+-- Check cached key
+local cachedTime = getSavedKey()
+if cachedTime and os.time() - cachedTime < 86400 then
+    loadMainGui()
+else
+    -- Key GUI
+    local KeyGui = Instance.new("ScreenGui")
+    KeyGui.Name = "C00LKIDDExecutorKeySystem"
+    KeyGui.Parent = PlayerGui
+    KeyGui.ResetOnSpawn = false
+
+    local KeyFrame = Instance.new("Frame")  
+    KeyFrame.Size = UDim2.new(0, 400, 0, 200)  
+    KeyFrame.Position = UDim2.new(0.5, -200, 0.5, -100)  
+    KeyFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+    KeyFrame.BackgroundTransparency = 0.3
+    KeyFrame.BorderColor3 = Color3.fromRGB(128,0,128)  
+    KeyFrame.BorderSizePixel = 2  
+    KeyFrame.Active = true  
+    KeyFrame.Draggable = true  
+    KeyFrame.Parent = KeyGui  
+
+    local UICornerKey = Instance.new("UICorner")
+    UICornerKey.CornerRadius = UDim.new(0, 10)
+    UICornerKey.Parent = KeyFrame
+
+    local Title = Instance.new("TextLabel")  
+    Title.Size = UDim2.new(1,0,0,35)  
+    Title.Position = UDim2.new(0,0,0,0)  
+    Title.BackgroundTransparency = 1  
+    Title.Text = "infinite ss key system"  
+    Title.Font = Enum.Font.GothamBlack  
+    Title.TextSize = 18  
+    Title.TextColor3 = Color3.fromRGB(128,0,128)  
+    Title.TextStrokeTransparency = 0
+    Title.TextStrokeColor3 = Color3.fromRGB(0,0,0)
+    Title.Parent = KeyFrame  
+
+    local KeyBox = Instance.new("TextBox")  
+    KeyBox.Size = UDim2.new(0.9,0,0,60)  
+    KeyBox.Position = UDim2.new(0.05,0,0,60)  
+    KeyBox.BackgroundColor3 = Color3.fromRGB(0,0,0)  
+    KeyBox.TextColor3 = Color3.fromRGB(128,0,128)  
+    KeyBox.TextStrokeTransparency = 0
+    KeyBox.TextStrokeColor3 = Color3.fromRGB(0,0,0)
+    KeyBox.Text = ""  
+    KeyBox.Font = Enum.Font.Code  
+    KeyBox.TextSize = 16  
+    KeyBox.ClearTextOnFocus = false  
+    KeyBox.PlaceholderText = "Enter your key..."  
+    KeyBox.Parent = KeyFrame  
+
+    local function styleButton(button)  
+        button.BackgroundColor3 = Color3.fromRGB(128,0,128)  
+        button.BorderColor3 = Color3.fromRGB(0,0,0)  
+        button.BorderSizePixel = 2  
+        button.TextColor3 = Color3.fromRGB(0,0,0)  
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0,8)
+        corner.Parent = button
+    end  
+
+    local EnterButton = Instance.new("TextButton")  
+    EnterButton.Size = UDim2.new(0,120,0,32)  
+    EnterButton.Position = UDim2.new(0.05,0,0,130)  
+    EnterButton.Text = "Enter Key"  
+    EnterButton.Font = Enum.Font.GothamBold  
+    EnterButton.TextSize = 14  
+    styleButton(EnterButton)  
+    EnterButton.Parent = KeyFrame  
+
+    EnterButton.MouseButton1Click:Connect(function()  
+        if KeyBox.Text == VALID_KEY then  
+            saveKey()  
+            notify("Key valid! Loading GUI...")  
+            KeyGui:Destroy()  
+            loadMainGui()  
+        else  
+            notify("Key invalid!")  
+        end  
+    end)  
+end
